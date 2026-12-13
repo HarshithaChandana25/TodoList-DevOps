@@ -2,16 +2,29 @@
 version: 2.1
 
 jobs:
-  build:
+  checkout_source:
     docker:
       - image: cimg/openjdk:25.0
     steps:
       - checkout
       - run:
-          name: Check Java and Maven
-          command: |
-            java --version
-            mvn --version
+          name: Checkout Source Code
+          command: echo "Source code checked out successfully"
+
+  validate:
+    docker:
+      - image: cimg/openjdk:25.0
+    steps:
+      - checkout
+      - run:
+          name: Validate Maven Project
+          command: mvn -B validate
+
+  build:
+    docker:
+      - image: cimg/openjdk:25.0
+    steps:
+      - checkout
       - run:
           name: Build Java Application
           command: mvn -B clean compile
@@ -38,9 +51,6 @@ jobs:
       - run:
           name: Create JAR Package
           command: mvn -B -DskipTests package
-      - run:
-          name: List Generated JAR
-          command: ls -lh target/*.jar
       - store_artifacts:
           path: target
           destination: todo-list-package
@@ -48,10 +58,17 @@ jobs:
 workflows:
   todo-list-pipeline:
     jobs:
-      - build
+      - checkout_source
+      - validate:
+          requires:
+            - checkout_source
+      - build:
+          requires:
+            - validate
       - test:
           requires:
             - build
       - package:
           requires:
             - test
+
