@@ -7,6 +7,13 @@ jobs:
       - image: cimg/openjdk:25.0
     steps:
       - checkout
+
+      - run:
+          name: Check Java and Maven
+          command: |
+            java --version
+            mvn --version
+
       - run:
           name: Build Java Application
           command: mvn -B clean compile
@@ -16,14 +23,23 @@ jobs:
       - image: cimg/openjdk:25.0
     steps:
       - checkout
+
       - run:
           name: Run JUnit Tests
           command: mvn -B test
+
+      - store_test_results:
+          path: target/surefire-reports
+
+      - store_artifacts:
+          path: target/surefire-reports
+          destination: junit-reports
 
 workflows:
   todo-list-pipeline:
     jobs:
       - build
+
       - test:
           requires:
             - build
