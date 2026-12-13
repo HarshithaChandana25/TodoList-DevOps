@@ -5,21 +5,25 @@ jobs:
   build:
     docker:
       - image: cimg/openjdk:25.0
-
     steps:
       - checkout
-
       - run:
-          name: Check Java and Maven
-          command: |
-            java --version
-            mvn --version
+          name: Build Java Application
+          command: mvn -B clean compile
 
+  test:
+    docker:
+      - image: cimg/openjdk:25.0
+    steps:
+      - checkout
       - run:
-          name: Build and Run JUnit Tests
-          command: mvn -B clean test
+          name: Run JUnit Tests
+          command: mvn -B test
 
 workflows:
   todo-list-pipeline:
     jobs:
       - build
+      - test:
+          requires:
+            - build
