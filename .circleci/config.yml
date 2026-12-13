@@ -1,0 +1,25 @@
+
+version: 2.1
+
+jobs:
+  build:
+    docker:
+      - image: cimg/openjdk:25.0
+
+    steps:
+      - checkout
+
+      - run:
+          name: Check Java and Maven
+          command: |
+            java --version
+            mvn --version
+
+      - run:
+          name: Build and Run JUnit Tests
+          command: mvn -B clean test
+
+workflows:
+  todo-list-pipeline:
+    jobs:
+      - build
