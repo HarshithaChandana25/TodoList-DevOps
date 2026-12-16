@@ -55,6 +55,22 @@ jobs:
           path: target
           destination: todo-list-package
 
+  dockerize:
+    docker:
+      - image: cimg/openjdk:25.0
+    steps:
+      - checkout
+      - run:
+          name: Build executable JAR for Docker
+          command: mvn -B -DskipTests package
+      - setup_remote_docker
+      - run:
+          name: Build Docker Image
+          command: docker build -t todo-list-app:${CIRCLE_SHA1} .
+      - run:
+          name: Verify Docker Image
+          command: docker image inspect todo-list-app:${CIRCLE_SHA1}
+
 workflows:
   todo-list-pipeline:
     jobs:
@@ -71,4 +87,6 @@ workflows:
       - package:
           requires:
             - test
-
+      - dockerize:
+          requires:
+            - package
